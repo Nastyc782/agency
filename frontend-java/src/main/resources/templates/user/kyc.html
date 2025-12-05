@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>KYC Verification</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-4">
+    <h2 class="mb-3">KYC Verification</h2>
+    <p class="text-muted">Submit your identity details to unlock higher deposit and withdrawal limits.</p>
+
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <div class="mb-3" th:if="${kyc != null}">
+        <span class="badge"
+              th:classappend="${kyc.status == 'verified'} ? ' bg-success' :
+                              (${kyc.status == 'pending'} ? ' bg-warning text-dark' :
+                               (${kyc.status == 'rejected'} ? ' bg-danger' : ' bg-secondary'))"
+              th:text="${kyc.status}">status</span>
+        <p class="small text-muted mb-0" th:text="${kyc.admin_note}">Admin note</p>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form th:action="@{/user/kyc}" method="post">
+                <div class="mb-3">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" name="full_name" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">National ID / Passport Number</label>
+                    <input type="text" name="national_id" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Document Type</label>
+                    <select name="document_type" class="form-select" required>
+                        <option value="id_card">ID Card</option>
+                        <option value="passport">Passport</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Document Image (URL or filename)</label>
+                    <input type="text" name="document_image" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Selfie Image (URL or filename)</label>
+                    <input type="text" name="selfie_image" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Submit KYC</button>
+            </form>
+        </div>
+    </div>
+
+    <a th:href="@{/user/dashboard}" class="btn btn-link mt-3">Back to Dashboard</a>
+</div>
+</body>
+</html>
+
+

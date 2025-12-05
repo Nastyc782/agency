@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Referral Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-4">
+    <h2 class="mb-3">Referral Dashboard</h2>
+    <p>Share your link and earn 10% of each referred user’s deposit instantly.</p>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5>Your Referral Code</h5>
+            <p class="fs-4" th:text="${referralCode}">REF123456</p>
+            <h5>Referral Link</h5>
+            <div class="input-group">
+                <input type="text" class="form-control" id="refLink" th:value="${referralLink}" readonly>
+                <button class="btn btn-outline-secondary" onclick="copyLink()">Copy</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header">Referral Earnings</div>
+        <div class="card-body p-0">
+            <table class="table mb-0 table-striped">
+                <thead>
+                <tr>
+                    <th>Friend</th>
+                    <th>Phone</th>
+                    <th>Deposit</th>
+                    <th>Bonus Earned</th>
+                    <th>Date</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="ref : ${referrals}">
+                    <td th:text="${ref.referred_name}">Friend Name</td>
+                    <td th:text="${ref.referred_phone}">07...</td>
+                    <td th:text="${ref.deposit_amount} + ' RWF'">10000 RWF</td>
+                    <td th:text="${ref.amount} + ' RWF'">1000 RWF</td>
+                    <td th:text="${ref.created_at}">2025-01-01</td>
+                </tr>
+                <tr th:if="${referrals == null or #lists.isEmpty(referrals)}">
+                    <td colspan="5" class="text-center text-muted py-3">No referral bonuses yet.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <a th:href="@{/user/dashboard}" class="btn btn-link mt-3">Back to Dashboard</a>
+</div>
+
+<script>
+    function copyLink() {
+        const input = document.getElementById('refLink');
+        input.select();
+        navigator.clipboard.writeText(input.value);
+        alert('Referral link copied!');
+    }
+</script>
+</body>
+</html>
+
+

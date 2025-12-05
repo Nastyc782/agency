@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>User Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#">DMA</a>
+        <div class="d-flex">
+            <span class="navbar-text me-3" th:text="${user != null} ? ${user.name} : 'User'"></span>
+            <a class="btn btn-outline-light btn-sm" th:href="@{/auth/logout}">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <div class="d-flex gap-2 mb-3 flex-wrap">
+        <a class="btn btn-outline-primary" th:href="@{/user/packages}">View Packages</a>
+        <a class="btn btn-outline-primary" th:href="@{/user/wallet}">Wallet</a>
+        <a class="btn btn-outline-primary" th:href="@{/user/referrals}">Referrals</a>
+        <a class="btn btn-outline-secondary" th:href="@{/user/learn}">How it Works</a>
+        <a class="btn btn-outline-secondary" th:href="@{/user/faq}">FAQ</a>
+        <a class="btn btn-outline-secondary" th:href="@{/user/terms}">Terms</a>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Available Balance</h5>
+                    <p class="display-6" th:text="${user != null} ? ${#numbers.formatDecimal(user.balance, 0, 'COMMA', 2, 'POINT')} + ' RWF' : '0 RWF'"></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Active Packages</h5>
+                    <p class="display-6" th:text="${packages != null} ? ${#lists.size(#lists.select(packages, p -> p.status == 'active'))} : 0"></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Total Packages</h5>
+                    <p class="display-6" th:text="${packages != null} ? ${#lists.size(packages)} : 0"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0">Daily Income per Package</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="incomeChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0">Package Status Breakdown</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="statusChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-7 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">My Investment Packages</h5>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table mb-0 table-striped">
+                        <thead>
+                        <tr>
+                            <th>Package</th>
+                            <th>Daily Income</th>
+                            <th>Remaining Days</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="pkg : ${packages}">
+                            <td th:text="${pkg.package_name}">DMA1</td>
+                            <td th:text="${pkg.daily_income} + ' RWF'">1000 RWF</td>
+                            <td th:text="${pkg.remaining_days}">10</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${pkg.status == 'active'} ? ' bg-success' : ' bg-secondary'"
+                                      th:text="${pkg.status}">active</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${packages == null or #lists.isEmpty(packages)}">
+                            <td colspan="4" class="text-center text-muted py-3">No packages yet.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Recent Activity</h5>
+                </div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item" th:each="act : ${activities}">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <strong th:text="${act.type}">login</strong>
+                                <div class="small text-muted" th:text="${act.description}">Description</div>
+                            </div>
+                            <span class="small text-muted" th:text="${act.created_at}">2025-01-01</span>
+                        </div>
+                    </li>
+                    <li class="list-group-item text-muted text-center"
+                        th:if="${activities == null or #lists.isEmpty(activities)}">
+                        No recent activity.
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<a href="https://wa.me/250780000000" class="btn btn-success rounded-pill"
+   style="position: fixed; bottom: 20px; right: 20px;">
+    WhatsApp Support
+</a>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    const packagesData = /*[[${packages}]]*/ [];
+    const names = packagesData ? packagesData.map(p => p.package_name) : [];
+    const incomes = packagesData ? packagesData.map(p => p.daily_income) : [];
+    const activeCount = packagesData ? packagesData.filter(p => p.status === 'active').length : 0;
+    const completedCount = packagesData ? packagesData.filter(p => p.status === 'completed').length : 0;
+
+    if (document.getElementById('incomeChart') && names.length > 0) {
+        new Chart(document.getElementById('incomeChart'), {
+            type: 'bar',
+            data: {
+                labels: names,
+                datasets: [{
+                    label: 'Daily Income (RWF)',
+                    data: incomes,
+                    backgroundColor: '#0d6efd'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    }
+
+    if (document.getElementById('statusChart')) {
+        new Chart(document.getElementById('statusChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Active', 'Completed'],
+                datasets: [{
+                    data: [activeCount, completedCount],
+                    backgroundColor: ['#198754', '#6c757d']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    }
+</script>
+</body>
+</html>
+
+
+
